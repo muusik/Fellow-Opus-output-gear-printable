@@ -59,6 +59,7 @@ PIN_HOLE_DEPTH = 8.0 - 2.7  # pin bottoms out with the measured 2.7 protrusion
 # Spokes (3, connecting hub to ring bore). Redesigned, see README "Grind
 # retention": peaked "roof" top instead of flat, rounded underside.
 SPOKES = 3
+SPOKE_ANGLE0 = 90.0     # angular position of the first spoke (pins are at 0/180)
 SPOKE_W = 5.0           # original ~4 at top, 2.5 at bottom
 SPOKE_ROOF_ANGLE = 60.0 # included angle of the peak (smaller = steeper)
 SPOKE_TOP_DEPTH = 5.45  # A7: spokes start this far below the top face
@@ -161,7 +162,9 @@ def hub_cuts(wp):
                              (CENTER_HOLE_D_TOP - slope + HOLE_COMP) / 2,
                              span + 2, cq.Vector(0, 0, z_bot - 1))
     hexr = (cq.Workplane("XY").workplane(offset=z_bot - 1)
-            .polygon(6, HEX_AF / math.cos(math.pi / 6)).extrude(HEX_DEPTH + 1))
+            .polygon(6, HEX_AF / math.cos(math.pi / 6)).extrude(HEX_DEPTH + 1)
+            # corners (not flats) point at the spokes, as on the original
+            .rotate((0, 0, 0), (0, 0, 1), SPOKE_ANGLE0 % 60))
     wp = wp.cut(cq.Workplane("XY").add(hole)).cut(hexr)
     for s in (-1, 1):
         pin = cq.Solid.makeCylinder(PIN_HOLE_D / 2, PIN_HOLE_DEPTH + 0.01,
@@ -201,7 +204,7 @@ def spokes():
                               spoke_section(r_out, SPOKE_BOT_Z_OUTER)], True)
     wp = cq.Workplane("XY")
     for i in range(SPOKES):
-        wp = wp.add(loft.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90 + i * 360 / SPOKES))
+        wp = wp.add(loft.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), SPOKE_ANGLE0 + i * 360 / SPOKES))
     return wp.combine()
 
 

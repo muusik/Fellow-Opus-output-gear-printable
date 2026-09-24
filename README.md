@@ -6,9 +6,13 @@ measurements in [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
 ![preview](docs/preview.png)
 
-Section through one spoke (gear axis vertical, burr side up):
+Section along one spoke (gear axis vertical, burr side up):
 
-![section](docs/preview_section.png)
+![section along a spoke](docs/section_along_spoke.png)
+
+Section across one spoke, halfway between the hub and the bore wall:
+
+![section across a spoke](docs/section_across_spoke.png)
 
 ## Files
 
@@ -18,12 +22,17 @@ Section through one spoke (gear axis vertical, burr side up):
 | `out/test_ring_bearing_and_teeth.stl` | Quick test: bottom bearing collar + shoulder + 3 mm of teeth |
 | `out/test_hub_pins_and_bolt.stl` | Quick test: the hub alone (dowel pin press fit, bolt-head hex, burr seat) |
 | `cad/opus_output_gear.py` | Parametric source; all dimensions are named constants at the top |
+| `docs/render_previews.py` | Regenerates the images above from the STL |
 
 To regenerate (also writes `.step` files, which aren't committed because they're large):
 
 ```bash
 pip install cadquery
 python3 cad/opus_output_gear.py
+
+# optional, refresh the images:
+pip install trimesh matplotlib networkx rtree
+python3 docs/render_previews.py
 ```
 
 ## Geometry
@@ -37,7 +46,7 @@ python3 cad/opus_output_gear.py
 - **Bore:** 46.0 at the top to 46.8 at the bottom (the original's draft, kept because it
   helps the grounds fall through).
 - **Hub:** top face coplanar with the ring's top face. It has a 10 mm boss, a 9.9 mm
-  across-flats hex recess for the bolt head (+0.2 clearance), and two 5 mm dowel-pin holes
+  across-flats hex recess for the bolt head (+0.2 clearance, corners pointing at the spokes like the original), and two 5 mm dowel-pin holes
   on a 19.0 mm circle. The holes are 5.3 mm deep so the reused 8 mm pins bottom out with
   2.7 mm protruding, as on the original. The original's other 6 pockets were only
   injection-molding coring, so the printed hub is solid there.
