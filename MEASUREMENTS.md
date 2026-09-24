@@ -5,13 +5,13 @@ Fill in the blanks (mm) and push, or paste the answers in chat.
 
 ## What the photos already tell us
 
-| Item | Value | Confidence |
-|---|---|---|
-| Tooth form | straight spur | high |
-| Tooth count | 56 | high: counted by image analysis on two photos; please count once to confirm |
-| Outside diameter | ~72.5 | low: photo estimate, perspective skews it |
-| Module (implied) | 1.25 (56 × 1.25 = 70 pitch dia, 72.5 tip dia) | medium, confirmed once A2 is measured |
-| Hub-to-ring connection | 3 spokes at ~120°, broken at the ring's inner wall | medium |
+| Item                   | Value                                              | Confidence                                                                  |
+|------------------------|----------------------------------------------------|-----------------------------------------------------------------------------|
+| Tooth form             | straight spur                                      | high                                                                        |
+| Tooth count            | 56                                                 | high: counted by image analysis on two photos; please count once to confirm |
+| Outside diameter       | ~72.5                                              | low: photo estimate, perspective skews it                                   |
+| Module (implied)       | 1.25 (56 × 1.25 = 70 pitch dia, 72.5 tip dia)      | medium, confirmed once A2 is measured                                       |
+| Hub-to-ring connection | 3 spokes at ~120°, broken at the ring's inner wall | medium                                                                      |
 
 ## Rough cross-section (not to scale)
 
@@ -35,45 +35,49 @@ Fill in the blanks (mm) and push, or paste the answers in chat.
 
 ## A. Outer ring (the toothed part)
 
-- A1. Tooth count (please count, mark a starting tooth with a marker): ____
-- A2. Outside diameter across tooth tips: ____
+- A1. Tooth count (please count, mark a starting tooth with a marker): 56
+- A2. Outside diameter across tooth tips: 72.25 ... 72.40
   - measure across two opposite teeth; with 56 (even) teeth it's tip-to-tip
-- A3. Tooth face width (axial thickness of the toothed band): ____
-- A4. Top collar: outer diameter ____ , height above the tooth band ____
-- A5. Bottom collar: outer diameter ____ , height below the tooth band ____
-- A6. Overall ring height, top collar face to bottom collar face: ____
-- A7. Bore inner diameter at top ____ , at bottom ____
-  - if there's an internal step or lip (the lighter grey ring in photo 4): its diameter ____ and depth from the top face ____
-- A8. Spoke stubs: width (tangential) ____ , thickness (axial) ____ , distance from the ring's bottom face to the stub's underside ____
-- A9. Optional, helps verify tooth geometry: caliper measurement across 7 teeth (jaws touching tooth flanks, spanning 7 teeth): ____
+- A3. Tooth face width (axial thickness of the toothed band): 12.05
+- A4. Top collar: outer diameter 50, height above the tooth band 5.30, height above step 4.35, height of step 1.00, outer diameter of step 52.6
+- A5. Bottom collar: outer diameter 50, height below the tooth band 8.25, height above step 7.05, height of step 1.00, outer diameter of step 52.85
+- A6. Overall ring height, top collar face to bottom collar face: 25.1, step to step: 13.95
+- A7. Bore inner diameter at top 46, at bottom 46.8
+  - if there's an internal step or lip (the lighter grey ring in photo 4): its diameter goes from 46 (top) to 46.4 (bottom) and depth from the top face 5.45 (this is where spokes begin on top side)
+- A8. Spoke stubs: width (tangential) wider at top -- roughly 4mm after radius (radius being 1.5) -- and 2.5 at bottom before coming to a rounded end, thickness (axial) thicker nearer the outside (gear side) something like 12 after radius (radius still looking like 1.5, only at bottom, right angle where it meets bore at top), something like 10 where it connects to inner hub, distance from the ring's bottom face to the stub's underside 6 where radius begins, 7 at the spoke proper
+- A9. Optional, helps verify tooth geometry: caliper measurement across 7 teeth (jaws touching tooth flanks, spanning 7 teeth): 24.95 (the flanks are slightly arched, so the measured flanks look parallel to each other 7-across at their tips and 6-across as a whole (measuring 21.3))
 
 ## B. Inner hub
 
-- B1. Main disk: diameter ____ , thickness ____
-- B2. Top boss (around the center hole): diameter ____ , height above the disk ____
-- B3. Center hole diameter ____
-  - bottom recess (looks hex-ish in photo 6): shape ____ , across flats ____ , depth ____
-  - does the bolt head sit in it? Y / N
-- B4. The 8 pockets on top: diameter ____ , depth ____ , center-to-center distance between two opposite pockets ____
-- B5. Dowel pins: diameter ____ , length ____ , height sticking out above the top face ____
-  - which pockets are they in (e.g. "opposite each other", "3 pockets apart")? ____
-  - pressed into small holes at the bottom of the pockets? hole diameter ____
-- B6. Lower flared/conical section: diameter at its widest ____ , height ____
-- B7. Overall hub height (boss top to lowest point): ____
+- B1. Main disk: diameter 26.75, thickness 13.8 flat-to-flat, about 6 widest band
+- B2. Top boss (around the center hole): diameter 10, height above the disk 5.15
+- B3. Center hole diameter 
+  - bottom recess (looks hex-ish in photo 6): shape hex, across flats 9.90, depth 4.55
+  - does the bolt head sit in it? Yes
+- B4. The 8 pockets on top: diameter 5.15, depth 6.55, ~~center-to-center~~ opposite-to-opposite distance between two opposite pockets 24.05
+- B5. Dowel pins: diameter 5.00, length 8.00 sticking out above the top face 2.70 (sticking out above flat face of burr 3.90)
+  - which pockets are they in (e.g. "opposite each other", "3 pockets apart")? opposite each other
+  - pressed into small holes at the bottom of the pockets? ignore, probably injection molding artefacts
+- B6. Lower flared/conical section: diameter at its widest 26.75, height something like 8, can't measure precisely
+- B7. Overall hub height (boss top to lowest point): 18.8
 
 ## C. How the hub and ring sit together (most important for the rebuild)
 
-- C1. If you can hold the broken pieces in their original position: distance from the ring's bottom face to the hub's top disk face ____
-  (positive if the hub face is above the ring's bottom face)
-- C2. Is the hub centered on the ring axis with no offset? (it should be; just confirm nothing looks asymmetric) ____
+- C1. If you can hold the broken pieces in their original position: distance from the ring's bottom face to the hub's top disk face 
+  (positive if the hub face is above the ring's bottom face) Best I can tell, the ring's top face is coplanar with the hub top disk face (the face with dowel holes)
+- C2. Is the hub centered on the ring axis with no offset? (it should be; just confirm nothing looks asymmetric) Yes
 
 ## D. Surroundings
 
-- D1. Mating gear (pinion) tooth count ____ , outside diameter ____
-- D2. What the collars ride on/in (bushing, bearing, a housing bore)? ____
-- D3. Burr underside: does it have two holes the dowel pins go into? hole spacing ____
+- D1. Mating gear (pinion) tooth count  , outside diameter  -- can get to later
+- D2. What the collars ride on/in (bushing, bearing, a housing bore)? two bearings, one on each collar
+- D3. Burr underside: does it have two holes the dowel pins go into? Yes, hole spacing 24.05 opposite-to-opposite
 
 ## E. Printing
 
-- Printer type & nozzle: ____
-- Materials available: ____
+- Printer type & nozzle: Not sure yet
+- Materials available: Not sure yet
+
+## F. Fixes to original design
+
+- The grinder has received criticism for excessive grind retention. Looking at the spokes that are rounded on the bottom but flat on top, I think I can see where the problem may come from. Maybe we can fix that?
