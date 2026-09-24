@@ -39,9 +39,9 @@ Fill in the blanks (mm) and push, or paste the answers in chat.
 - A2. Outside diameter across tooth tips: 72.25 ... 72.40
   - measure across two opposite teeth; with 56 (even) teeth it's tip-to-tip
 - A3. Tooth face width (axial thickness of the toothed band): 12.05
-- A4. Top collar: outer diameter 50, height above the tooth band 5.30, height above step 4.35, height of step 1.00, outer diameter of step 52.6
-- A5. Bottom collar: outer diameter 50, height below the tooth band 8.25, height above step 7.05, height of step 1.00, outer diameter of step 52.85
-- A6. Overall ring height, top collar face to bottom collar face: 25.1, step to step: 13.95
+- A4. Top collar: outer diameter 50, height above the tooth band 5.30, height above step 4.35 (re-measured: 4.25), height of step 1.00, outer diameter of step 52.6
+- A5. Bottom collar: outer diameter 50, height below the tooth band 8.25, height above step 7.05 (re-measured: 6.95), height of step 1.00, outer diameter of step 52.85
+- A6. Overall ring height, top collar face to bottom collar face: 25.1, step to step: 13.95 (re-measured: 13.9)
 - A7. Bore inner diameter at top 46, at bottom 46.8
   - if there's an internal step or lip (the lighter grey ring in photo 4): its diameter goes from 46 (top) to 46.4 (bottom) and depth from the top face 5.45 (this is where spokes begin on top side)
 - A8. Spoke stubs: width (tangential) wider at top -- roughly 4mm after radius (radius being 1.5) -- and 2.5 at bottom before coming to a rounded end, thickness (axial) thicker nearer the outside (gear side) something like 12 after radius (radius still looking like 1.5, only at bottom, right angle where it meets bore at top), something like 10 where it connects to inner hub, distance from the ring's bottom face to the stub's underside 6 where radius begins, 7 at the spoke proper

@@ -25,10 +25,10 @@ ROOT_CLEARANCE = 0.25   # x module (standard)
 
 # Axial stack, bottom to top.
 TOTAL_H = 25.1          # A6
-BOT_COLLAR_H = 7.05     # A5
+BOT_COLLAR_H = 6.95     # A5 (re-measured)
 STEP_H = 1.0            # A4/A5 bearing shoulder steps
-TEETH_H = 13.95 - 2 * STEP_H  # A6 step-to-step minus both steps
-# top collar takes whatever is left of TOTAL_H (4.10; measured 4.35, see README)
+TEETH_H = 13.9 - 2 * STEP_H  # A6 step-to-step (re-measured) minus both steps
+# top collar takes whatever is left of TOTAL_H: 4.25, matches the re-measurement
 
 COLLAR_D = 50.0         # bearing seats, both collars
 BOT_STEP_D = 52.85

@@ -46,10 +46,7 @@ python3 cad/opus_output_gear.py
 
 1. **Center bolt hole (B3):** set to 6.4 mm, which assumes an M6 bolt (the 10 mm hex head
    fits the 9.9 recess). Please measure the hole or the bolt shank. → `CENTER_HOLE_D`
-2. **Top collar height:** your overall height (25.1) and the individual measurements
-   disagree by 0.25 mm: 7.05 + 13.95 + 4.35 = 25.35. The model trusts the overall 25.1,
-   which gives a 4.10 top collar. → `TOTAL_H`
-3. **Hub cone bottom diameter (B6):** estimated at 17 mm from the photos. It isn't
+2. **Hub cone bottom diameter (B6):** estimated at 17 mm from the photos. It isn't
    critical. → `HUB_BOT_D`
 
 ## Grind retention change
