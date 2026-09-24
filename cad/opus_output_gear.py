@@ -1,0 +1,219 @@
+"""Fellow Opus output gear (drives the inner burr), parametric CadQuery model.
+
+Coordinate system: Z is the gear axis, z = 0 is the bottom (gearbox side)
+collar face, z = TOTAL_H is the top (burr side) face. All dimensions in mm.
+Measured values come from MEASUREMENTS.md; see README.md for the derivation
+and for which values are estimates.
+
+Run:  python3 cad/opus_output_gear.py      (writes STL/STEP files into out/)
+"""
+
+import math
+from pathlib import Path
+
+import cadquery as cq
+
+# --------------------------------------------------------------------------
+# Gear teeth. Verified: span over 6/7 teeth computes to 21.28/24.97 for these
+# values; measured 21.3/24.95.
+MODULE = 1.25
+TEETH = 56
+PRESSURE_ANGLE = 20.0
+TIP_D = 72.3            # measured 72.25-72.40 (nominal would be 72.5)
+BACKLASH = 0.10         # total circular-thickness reduction per tooth
+ROOT_CLEARANCE = 0.25   # x module (standard)
+
+# Axial stack, bottom to top.
+TOTAL_H = 25.1          # A6
+BOT_COLLAR_H = 7.05     # A5
+STEP_H = 1.0            # A4/A5 bearing shoulder steps
+TEETH_H = 13.95 - 2 * STEP_H  # A6 step-to-step minus both steps
+# top collar takes whatever is left of TOTAL_H (4.10; measured 4.35, see README)
+
+COLLAR_D = 50.0         # bearing seats, both collars
+BOT_STEP_D = 52.85
+TOP_STEP_D = 52.6
+BORE_D_TOP = 46.0       # A7, bore has draft: wider at the bottom
+BORE_D_BOT = 46.8
+COLLAR_CHAMFER = 0.4    # bearing lead-in; also eats first-layer "elephant foot"
+
+# Hub (sits in the middle of the bore, carries the burr).
+HUB_D = 26.75           # B1
+HUB_H = 13.8            # B1, top face is coplanar with ring top face (C1)
+HUB_CYL_H = 6.0         # B1 "widest band"
+HUB_BOT_D = 17.0        # ESTIMATE: bottom of the conical part (B6)
+BOSS_D = 10.0           # B2
+BOSS_H = 5.15
+CENTER_HOLE_D = 6.4     # ESTIMATE: M6 bolt clearance, B3 not measured
+HEX_AF = 9.9 + 0.2      # B3 recess for bolt head, + print clearance
+HEX_DEPTH = 4.55
+
+# Dowel pins (5 x 8 mm, reused from the original).
+PIN_PCD = 19.0          # from B4/D3: 24.05 outer-to-outer minus one pin/pocket dia
+PIN_HOLE_D = 4.9        # press fit for a 5.00 pin in FDM; tune after test print
+PIN_HOLE_DEPTH = 8.0 - 2.7  # pin bottoms out with the measured 2.7 protrusion
+
+# Spokes (3, connecting hub to ring bore). Redesigned, see README "Grind
+# retention": peaked "roof" top instead of flat, rounded underside.
+SPOKES = 3
+SPOKE_W = 5.0           # original ~4 at top, 2.5 at bottom
+SPOKE_ROOF_ANGLE = 60.0 # included angle of the peak (smaller = steeper)
+SPOKE_TOP_DEPTH = 5.45  # A7: spokes start this far below the top face
+SPOKE_BOT_Z_OUTER = 7.0 # A8: underside height above bottom face, at the bore
+SPOKE_BOT_Z_INNER = TOTAL_H - HUB_H  # flush with hub bottom (orig. ~1.6 lower)
+
+
+def involute_gear_outline():
+    """Closed 2D outline (list of (x, y)) of the external spur gear."""
+    r_p = MODULE * TEETH / 2
+    r_b = r_p * math.cos(math.radians(PRESSURE_ANGLE))
+    r_t = TIP_D / 2
+    r_r = r_p - MODULE * (1 + ROOT_CLEARANCE)
+    inv = lambda a: math.tan(a) - a
+    a_p = math.radians(PRESSURE_ANGLE)
+    # half tooth angle at the pitch circle
+    psi = (math.pi * MODULE / 2 - BACKLASH) / (2 * r_p)
+
+    def half_angle(r):
+        a_r = math.acos(min(1.0, r_b / r))
+        return psi + inv(a_p) - inv(a_r)
+
+    n = 12
+    radii = [max(r_r, r_b) + (r_t - max(r_r, r_b)) * i / n for i in range(n + 1)]
+    pitch = 2 * math.pi / TEETH
+    pts = []
+    for k in range(TEETH):
+        c = k * pitch
+        # root arc from the previous gap into this tooth's first flank
+        th0 = half_angle(radii[0])
+        for j in range(3):
+            a = c - pitch / 2 + (pitch / 2 - th0) * j / 3
+            pts.append((r_r * math.cos(a), r_r * math.sin(a)))
+        flank1 = [(r, c - half_angle(r)) for r in radii]
+        flank2 = [(r, c + half_angle(r)) for r in reversed(radii)]
+        if r_r < r_b:  # radial line from root up to base circle
+            flank1.insert(0, (r_r, c - half_angle(r_b)))
+            flank2.append((r_r, c + half_angle(r_b)))
+        tip = [(r_t, c - half_angle(r_t) + 2 * half_angle(r_t) * j / 3) for j in (1, 2)]
+        for r, a in flank1 + tip + flank2:
+            pts.append((r * math.cos(a), r * math.sin(a)))
+        for j in range(1, 3):
+            a = c + th0 + (pitch / 2 - th0) * j / 3
+            pts.append((r_r * math.cos(a), r_r * math.sin(a)))
+    return pts
+
+
+def ring():
+    teeth_z = BOT_COLLAR_H + STEP_H
+    top_collar_h = TOTAL_H - teeth_z - TEETH_H - STEP_H
+    body = cq.Workplane("XY").circle(COLLAR_D / 2).extrude(TOTAL_H)
+    body = body.union(
+        cq.Workplane("XY").workplane(offset=BOT_COLLAR_H)
+        .circle(BOT_STEP_D / 2).extrude(STEP_H))
+    body = body.union(
+        cq.Workplane("XY").workplane(offset=teeth_z + TEETH_H)
+        .circle(TOP_STEP_D / 2).extrude(STEP_H))
+    teeth = (cq.Workplane("XY").workplane(offset=teeth_z)
+             .polyline(involute_gear_outline()).close().extrude(TEETH_H))
+    body = body.union(teeth)
+    bore = cq.Solid.makeCone(BORE_D_BOT / 2, BORE_D_TOP / 2, TOTAL_H + 0.02,
+                             pnt=cq.Vector(0, 0, -0.01))
+    assert top_collar_h > 0
+    body = body.cut(cq.Workplane("XY").add(bore))
+    c, r = COLLAR_CHAMFER, COLLAR_D / 2
+    for z0, z1 in ((0.0, c), (TOTAL_H, TOTAL_H - c)):
+        tri = (cq.Workplane("XZ").polyline([(r - c, z0), (r + 1, z0), (r + 1, z1), (r, z1)])
+               .close().revolve(360, (0, 0, 0), (0, 1, 0)))
+        body = body.cut(tri)
+    return body
+
+
+def hub_body():
+    z_top = TOTAL_H
+    z_bot = TOTAL_H - HUB_H
+    cone_h = HUB_H - HUB_CYL_H
+    cyl = cq.Solid.makeCylinder(HUB_D / 2, HUB_CYL_H, cq.Vector(0, 0, z_top - HUB_CYL_H))
+    cone = cq.Solid.makeCone(HUB_BOT_D / 2, HUB_D / 2, cone_h, cq.Vector(0, 0, z_bot))
+    boss = cq.Solid.makeCylinder(BOSS_D / 2, BOSS_H, cq.Vector(0, 0, z_top))
+    return cq.Workplane("XY").add(cyl).union(cone).union(boss)
+
+
+def hub_cuts(wp):
+    z_top = TOTAL_H
+    z_bot = TOTAL_H - HUB_H
+    hole = cq.Solid.makeCylinder(CENTER_HOLE_D / 2, HUB_H + BOSS_H + 2,
+                                 cq.Vector(0, 0, z_bot - 1))
+    hexr = (cq.Workplane("XY").workplane(offset=z_bot - 1)
+            .polygon(6, HEX_AF / math.cos(math.pi / 6)).extrude(HEX_DEPTH + 1))
+    wp = wp.cut(cq.Workplane("XY").add(hole)).cut(hexr)
+    for s in (-1, 1):
+        pin = cq.Solid.makeCylinder(PIN_HOLE_D / 2, PIN_HOLE_DEPTH + 0.01,
+                                    cq.Vector(s * PIN_PCD / 2, 0, z_top - PIN_HOLE_DEPTH))
+        wp = wp.cut(cq.Workplane("XY").add(pin))
+    return wp
+
+
+def spoke_section(r, z_bot, n_arc=8):
+    """Spoke cross-section at radius r: 3D closed wire in the plane x = r.
+    Local coordinates: y = tangential, z = axial. Rounded bottom, vertical
+    sides, peaked top whose apex sits SPOKE_TOP_DEPTH below the top face."""
+    w2 = SPOKE_W / 2
+    z_apex = TOTAL_H - SPOKE_TOP_DEPTH
+    roof_h = w2 / math.tan(math.radians(SPOKE_ROOF_ANGLE / 2))
+    z_eave = z_apex - roof_h
+    zc = z_bot + w2  # center of the bottom half-circle
+    assert zc <= z_eave, "spoke too short for rounded bottom + roof"
+    pts = []
+    for i in range(n_arc + 1):  # bottom semicircle from -y to +y
+        a = math.pi + math.pi * i / n_arc
+        pts.append((w2 * math.cos(a), zc + w2 * math.sin(a)))
+    pts += [(w2, z_eave), (0.0, z_apex), (-w2, z_eave)]
+    vs = [cq.Vector(r, y, z) for y, z in pts]
+    return cq.Wire.makePolygon(vs + [vs[0]])
+
+
+def spokes():
+    r_in = HUB_BOT_D / 2 - 1.0  # buried in the hub
+    r_out = (BORE_D_BOT + COLLAR_D) / 4  # halfway into the ring wall
+    loft = cq.Solid.makeLoft([spoke_section(r_in, SPOKE_BOT_Z_INNER),
+                              spoke_section(r_out, SPOKE_BOT_Z_OUTER)], True)
+    wp = cq.Workplane("XY")
+    for i in range(SPOKES):
+        wp = wp.add(loft.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90 + i * 360 / SPOKES))
+    return wp.combine()
+
+
+def full_gear():
+    g = ring().union(hub_body()).union(spokes())
+    return hub_cuts(g)
+
+
+def test_ring(h_collar=BOT_COLLAR_H, h_teeth=3.0):
+    """Short slice: full bottom collar (bearing fit) + step + a few mm of teeth."""
+    g = ring()
+    keep = cq.Workplane("XY").workplane(offset=BOT_COLLAR_H - h_collar).circle(50).extrude(
+        h_collar + STEP_H + h_teeth)
+    return g.intersect(keep).translate((0, 0, -(BOT_COLLAR_H - h_collar)))
+
+
+def test_hub():
+    """The hub alone: checks pin press fit, hex recess, bolt hole, burr seat."""
+    return hub_cuts(hub_body()).translate((0, 0, -(TOTAL_H - HUB_H)))
+
+
+if __name__ == "__main__":
+    out = Path(__file__).resolve().parent.parent / "out"
+    out.mkdir(exist_ok=True)
+    parts = {
+        "opus_output_gear": full_gear(),
+        "test_ring_bearing_and_teeth": test_ring(),
+        "test_hub_pins_and_bolt": test_hub(),
+    }
+    for name, wp in parts.items():
+        shape = wp.val()
+        assert shape.isValid(), name
+        cq.exporters.export(wp, str(out / f"{name}.stl"), tolerance=0.01, angularTolerance=0.1)
+        cq.exporters.export(wp, str(out / f"{name}.step"))
+        bb = shape.BoundingBox()
+        print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, "
+              f"volume {shape.Volume() / 1000:.2f} cm3")
