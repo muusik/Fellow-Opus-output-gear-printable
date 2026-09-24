@@ -62,6 +62,13 @@ tapering to 2.5 mm), because the spokes are where the original broke and a print
 than the injection-molded original. The extra 1 mm per spoke has negligible effect on the
 flow area. → `SPOKE_W`, `SPOKE_ROOF_ANGLE`
 
+Where the spokes meet the hub and the bore wall, there is a 2 mm fillet all the way around
+each junction: over the roof, down the sides and under the rounded bottom. This removes
+the sharp inside corners where grounds could collect, and spreads the stress at exactly
+the spots where the original broke. 2 mm is the largest radius that builds cleanly; 2.5
+fails. The roof peak is also rounded slightly (0.5 mm), but still reaches only 5.45 mm
+below the top plane. → `SPOKE_FILLET`, `SPOKE_APEX_R`
+
 ## Printing
 
 - **Material:** PETG at minimum. Nylon (PA, PA-CF) or PC are better for a gear. Grounds

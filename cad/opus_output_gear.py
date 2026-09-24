@@ -63,7 +63,9 @@ SPOKE_W = 5.0           # original ~4 at top, 2.5 at bottom
 SPOKE_ROOF_ANGLE = 60.0 # included angle of the peak (smaller = steeper)
 SPOKE_TOP_DEPTH = 5.45  # A7: spokes start this far below the top face
 SPOKE_BOT_Z_OUTER = 7.0 # A8: underside height above bottom face, at the bore
-SPOKE_BOT_Z_INNER = TOTAL_H - HUB_H  # flush with hub bottom (orig. ~1.6 lower)
+SPOKE_BOT_Z_INNER = TOTAL_H - HUB_H + 1.0  # at the buried inner end, just above hub bottom
+SPOKE_APEX_R = 0.5      # rounding of the roof peak
+SPOKE_FILLET = 2.0      # fillet all around where spokes meet hub and bore (2.5 fails)
 
 
 def involute_gear_outline():
@@ -168,23 +170,28 @@ def hub_cuts(wp):
     return wp
 
 
-def spoke_section(r, z_bot, n_arc=8):
+def spoke_section(r, z_bot):
     """Spoke cross-section at radius r: 3D closed wire in the plane x = r.
     Local coordinates: y = tangential, z = axial. Rounded bottom, vertical
-    sides, peaked top whose apex sits SPOKE_TOP_DEPTH below the top face."""
+    sides, peaked top (slightly rounded apex) whose highest point sits
+    SPOKE_TOP_DEPTH below the top face. Built from true arcs so the spoke
+    faces are smooth and can be filleted."""
     w2 = SPOKE_W / 2
+    half = math.radians(SPOKE_ROOF_ANGLE / 2)
+    ra = SPOKE_APEX_R
     z_apex = TOTAL_H - SPOKE_TOP_DEPTH
-    roof_h = w2 / math.tan(math.radians(SPOKE_ROOF_ANGLE / 2))
-    z_eave = z_apex - roof_h
-    zc = z_bot + w2  # center of the bottom half-circle
-    assert zc <= z_eave, "spoke too short for rounded bottom + roof"
-    pts = []
-    for i in range(n_arc + 1):  # bottom semicircle from -y to +y
-        a = math.pi + math.pi * i / n_arc
-        pts.append((w2 * math.cos(a), zc + w2 * math.sin(a)))
-    pts += [(w2, z_eave), (0.0, z_apex), (-w2, z_eave)]
-    vs = [cq.Vector(r, y, z) for y, z in pts]
-    return cq.Wire.makePolygon(vs + [vs[0]])
+    zca = z_apex - ra                               # apex arc center
+    ty, tz = ra * math.cos(half), zca + ra * math.sin(half)  # tangent point
+    z_eave = tz - (w2 - ty) / math.tan(half)
+    zc = z_bot + w2                                 # bottom arc center
+    assert zc < z_eave, "spoke too short for rounded bottom + roof"
+    pl = cq.Plane(origin=(r, 0, 0), xDir=(0, 1, 0), normal=(1, 0, 0))
+    wire = (cq.Workplane(pl).moveTo(-w2, zc)
+            .threePointArc((0, z_bot), (w2, zc))
+            .lineTo(w2, z_eave).lineTo(ty, tz)
+            .threePointArc((0, z_apex), (-ty, tz))
+            .lineTo(-w2, z_eave).close().wires().val())
+    return wire
 
 
 def spokes():
@@ -198,8 +205,32 @@ def spokes():
     return wp.combine()
 
 
+def spoke_junction_edges(wp):
+    """Edges where the spokes meet the ring bore or the hub (found by position:
+    short edges lying on the bore surface, or on the hub's side surfaces)."""
+    bore_r = (BORE_D_TOP / 2, BORE_D_BOT / 2)
+    z_hub_bot = TOTAL_H - HUB_H
+    out = []
+    for e in wp.edges().vals():
+        bb = e.BoundingBox()
+        if max(bb.xlen, bb.ylen) > 15:  # full circles and long arcs of hub/ring
+            continue
+        pts = [e.positionAt(u) for u in (0, 0.25, 0.5, 0.75, 1)]
+        rs = [math.hypot(p.x, p.y) for p in pts]
+        zs = [p.z for p in pts]
+        on_bore = all(bore_r[0] - 0.5 < r < bore_r[1] + 0.2 for r in rs)
+        on_hub = all(HUB_FLAT_D / 2 - 1.5 < r < HUB_D / 2 + 0.2 for r in rs) and \
+            all(z > z_hub_bot - 0.3 for z in zs)
+        in_spoke_z = all(SPOKE_BOT_Z_OUTER - 1 < z < TOTAL_H - SPOKE_TOP_DEPTH + 1 for z in zs)
+        if in_spoke_z and (on_bore or on_hub):
+            out.append(e)
+    assert len(out) >= 6 * SPOKES, f"found only {len(out)} spoke junction edges"
+    return out
+
+
 def full_gear():
     g = ring().union(hub_body()).union(spokes())
+    g = g.newObject(spoke_junction_edges(g)).fillet(SPOKE_FILLET)
     return hub_cuts(g)
 
 
