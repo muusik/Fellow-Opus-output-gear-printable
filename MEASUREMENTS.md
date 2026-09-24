@@ -51,14 +51,14 @@ Fill in the blanks (mm) and push, or paste the answers in chat.
 
 - B1. Main disk: diameter 26.75, thickness 13.8 flat-to-flat, about 6 widest band
 - B2. Top boss (around the center hole): diameter 10, height above the disk 5.15
-- B3. Center hole diameter 
+- B3. Center hole diameter 6.5 at the hex end, 6.1 at the boss end; bolt shank 5.95 (a bit loose, not an issue)
   - bottom recess (looks hex-ish in photo 6): shape hex, across flats 9.90, depth 4.55
   - does the bolt head sit in it? Yes
 - B4. The 8 pockets on top: diameter 5.15, depth 6.55, ~~center-to-center~~ opposite-to-opposite distance between two opposite pockets 24.05
 - B5. Dowel pins: diameter 5.00, length 8.00 sticking out above the top face 2.70 (sticking out above flat face of burr 3.90)
   - which pockets are they in (e.g. "opposite each other", "3 pockets apart")? opposite each other
   - pressed into small holes at the bottom of the pockets? ignore, probably injection molding artefacts
-- B6. Lower flared/conical section: diameter at its widest 26.75, height something like 8, can't measure precisely
+- B6. Lower flared/conical section: diameter at its widest 26.75, height something like 8, can't measure precisely; flat bottom face ~13 dia with a smooth transition from the cone
 - B7. Overall hub height (boss top to lowest point): 18.8
 
 ## C. How the hub and ring sit together (most important for the rebuild)

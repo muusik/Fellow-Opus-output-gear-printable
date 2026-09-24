@@ -41,10 +41,13 @@ COLLAR_CHAMFER = 0.4    # bearing lead-in; also eats first-layer "elephant foot"
 HUB_D = 26.75           # B1
 HUB_H = 13.8            # B1, top face is coplanar with ring top face (C1)
 HUB_CYL_H = 6.0         # B1 "widest band"
-HUB_BOT_D = 17.0        # ESTIMATE: bottom of the conical part (B6)
+HUB_FLAT_D = 13.0       # B6: flat bottom face (after the fillet), ~13
+HUB_BOT_FILLET = 2.0    # smooth cone-to-flat transition (radius estimated)
 BOSS_D = 10.0           # B2
 BOSS_H = 5.15
-CENTER_HOLE_D = 6.4     # ESTIMATE: M6 bolt clearance, B3 not measured
+CENTER_HOLE_D_BOT = 6.5 # B3: hole tapers from 6.5 at the hex end ...
+CENTER_HOLE_D_TOP = 6.1 # ... to 6.1 at the boss end; bolt shank is 5.95
+HOLE_COMP = 0.1         # FDM holes print undersize; added to the hole diameters
 HEX_AF = 9.9 + 0.2      # B3 recess for bolt head, + print clearance
 HEX_DEPTH = 4.55
 
@@ -133,7 +136,15 @@ def hub_body():
     z_bot = TOTAL_H - HUB_H
     cone_h = HUB_H - HUB_CYL_H
     cyl = cq.Solid.makeCylinder(HUB_D / 2, HUB_CYL_H, cq.Vector(0, 0, z_top - HUB_CYL_H))
-    cone = cq.Solid.makeCone(HUB_BOT_D / 2, HUB_D / 2, cone_h, cq.Vector(0, 0, z_bot))
+    # widen the cone's base so the flat left after filleting is HUB_FLAT_D
+    half = math.atan((HUB_D - HUB_FLAT_D) / 2 / cone_h)  # first guess of the half-angle
+    for _ in range(20):
+        tangent = HUB_BOT_FILLET * math.tan((math.pi / 2 - half) / 2)
+        half = math.atan((HUB_D / 2 - HUB_FLAT_D / 2 - tangent) / cone_h)
+    base_r = HUB_FLAT_D / 2 + tangent
+    cone = (cq.Workplane("XY")
+            .add(cq.Solid.makeCone(base_r, HUB_D / 2, cone_h, cq.Vector(0, 0, z_bot)))
+            .edges("<Z").fillet(HUB_BOT_FILLET).val())
     boss = cq.Solid.makeCylinder(BOSS_D / 2, BOSS_H, cq.Vector(0, 0, z_top))
     return cq.Workplane("XY").add(cyl).union(cone).union(boss)
 
@@ -141,8 +152,12 @@ def hub_body():
 def hub_cuts(wp):
     z_top = TOTAL_H
     z_bot = TOTAL_H - HUB_H
-    hole = cq.Solid.makeCylinder(CENTER_HOLE_D / 2, HUB_H + BOSS_H + 2,
-                                 cq.Vector(0, 0, z_bot - 1))
+    # tapered bolt hole, extended 1 mm past both ends along the same taper
+    span = HUB_H + BOSS_H
+    slope = (CENTER_HOLE_D_BOT - CENTER_HOLE_D_TOP) / span
+    hole = cq.Solid.makeCone((CENTER_HOLE_D_BOT + slope + HOLE_COMP) / 2,
+                             (CENTER_HOLE_D_TOP - slope + HOLE_COMP) / 2,
+                             span + 2, cq.Vector(0, 0, z_bot - 1))
     hexr = (cq.Workplane("XY").workplane(offset=z_bot - 1)
             .polygon(6, HEX_AF / math.cos(math.pi / 6)).extrude(HEX_DEPTH + 1))
     wp = wp.cut(cq.Workplane("XY").add(hole)).cut(hexr)
@@ -173,7 +188,7 @@ def spoke_section(r, z_bot, n_arc=8):
 
 
 def spokes():
-    r_in = HUB_BOT_D / 2 - 1.0  # buried in the hub
+    r_in = HUB_FLAT_D / 2 - 1.0  # buried in the hub
     r_out = (BORE_D_BOT + COLLAR_D) / 4  # halfway into the ring wall
     loft = cq.Solid.makeLoft([spoke_section(r_in, SPOKE_BOT_Z_INNER),
                               spoke_section(r_out, SPOKE_BOT_Z_OUTER)], True)

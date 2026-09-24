@@ -42,12 +42,12 @@ python3 cad/opus_output_gear.py
   2.7 mm protruding, as on the original. The original's other 6 pockets were only
   injection-molding coring, so the printed hub is solid there.
 
-### Values that are estimates, please check
-
-1. **Center bolt hole (B3):** set to 6.4 mm, which assumes an M6 bolt (the 10 mm hex head
-   fits the 9.9 recess). Please measure the hole or the bolt shank. → `CENTER_HOLE_D`
-2. **Hub cone bottom diameter (B6):** estimated at 17 mm from the photos. It isn't
-   critical. → `HUB_BOT_D`
+- **Bolt hole:** tapers from 6.5 at the hex end to 6.1 at the boss end, like the original,
+  plus 0.1 mm to compensate for FDM holes printing undersize (`HOLE_COMP`). The bolt shank
+  is 5.95 mm. The narrow top end is what keeps the burr centered on the gear, so if you
+  drill the hole out, use a 6.1–6.2 mm drill and no larger.
+- **Hub bottom:** the cone ends in a 13 mm flat with a 2 mm rounded transition. The radius
+  is an estimate; it isn't critical.
 
 ## Grind retention change
 
