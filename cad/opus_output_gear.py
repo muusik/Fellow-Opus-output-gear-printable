@@ -54,7 +54,7 @@ HEX_DEPTH = 4.55
 
 # Dowel pins (5 x 8 mm, reused from the original).
 PIN_PCD = 19.0          # from B4/D3: 24.05 outer-to-outer minus one pin/pocket dia
-PIN_HOLE_D = 4.9        # press fit for a 5.00 pin in FDM; tune after test print
+PIN_HOLE_D = 5.0        # press fit for a 5.00 pin in FDM; tune after test print
 PIN_HOLE_DEPTH = 8.0 - 2.7  # pin bottoms out with the measured 2.7 protrusion
 
 # Spokes (3, connecting hub to ring bore). Redesigned, see README "Grind

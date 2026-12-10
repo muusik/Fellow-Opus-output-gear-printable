@@ -107,7 +107,7 @@ the roof peaks clear of the burr, which seats level with the top face.
 ## Suggested fit-testing order
 
 1. **`test_hub_pins_and_bolt`** (small and quick). Check that:
-   - the dowel pins press in firmly (tune `PIN_HOLE_D`: 4.9 by default)
+   - the dowel pins press in firmly (tune `PIN_HOLE_D`: 5.0 by default)
    - the bolt head sits in the hex
    - the bolt passes through the center hole
    - the burr seats with the pins engaged
