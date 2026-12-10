@@ -64,19 +64,30 @@ The original spokes had a **flat top** about 4 mm wide, 5.45 mm below the top fa
 in the path of grounds falling from the burrs into the bore. Grounds can pile up on a flat
 horizontal ledge like that.
 
-In the replacement, the spokes have a **peaked roof top** (60° included angle) at the same
-height, so there is no horizontal ledge for grounds to settle on. The underside is rounded,
-like the original. The spokes are also a little thicker (5 mm, versus the original 4 mm
-tapering to 2.5 mm), because the spokes are where the original broke and a print is weaker
-than the injection-molded original. The extra 1 mm per spoke has negligible effect on the
-flow area. → `SPOKE_W`, `SPOKE_ROOF_ANGLE`
+In the replacement, the spokes have a **peaked roof top** (60° included angle), so there is
+no horizontal ledge for grounds to settle on. The underside is rounded, like the original.
+→ `SPOKE_ROOF_ANGLE`
 
 Where the spokes meet the hub and the bore wall, there is a 2 mm fillet all the way around
-each junction: over the roof, down the sides and under the rounded bottom. This removes
-the sharp inside corners where grounds could collect, and spreads the stress at exactly
-the spots where the original broke. 2 mm is the largest radius that builds cleanly; 2.5
-fails. The roof peak is also rounded slightly (0.5 mm), but still reaches only 5.45 mm
-below the top plane. → `SPOKE_FILLET`, `SPOKE_APEX_R`
+each junction. This removes the sharp inside corners where grounds could collect, and
+spreads the stress at exactly the spots where the original broke. The fillets are trimmed
+flat at the gear's end faces. The roof peak is also rounded slightly (0.5 mm).
+→ `SPOKE_FILLET`, `SPOKE_APEX_R`
+
+## Stronger spokes
+
+The spokes are where the original broke, and a print is weaker than the injection-molded
+original, so they are bigger in both directions:
+
+- **Thicker:** 5 mm, versus the original 4 mm tapering to 2.5 mm. → `SPOKE_W`
+- **Taller:** where they meet the ring, they run from the bottom face to 0.5 mm below the
+  top face. The original's were about 12 mm tall there. The underside slopes up to the hub
+  at 45°. → `SPOKE_TOP_DEPTH`, `SPOKE_BOT_ANGLE`
+
+The extra height blocks no more of the opening, but it uses space that was empty in the
+original: 5.45 mm at the top and 6–7 mm at the bottom. Before running the grinder, turn the
+assembled gear by hand to check that nothing touches the spokes. The 0.5 mm at the top keeps
+the roof peaks clear of the burr, which seats level with the top face.
 
 ## Printing
 
@@ -86,8 +97,9 @@ below the top plane. → `SPOKE_FILLET`, `SPOKE_APEX_R`
 - **Orientation:** right side up (bottom collar on the bed). The teeth and bearing collars
   are then vertical walls, which print round and accurate, and the spokes' bending load
   runs along the layers rather than across them.
-- **Supports:** only under the hub and the spokes' undersides ("on build plate only" is
-  enough: the space under them is open to the bed). The bore is open, so supports are easy
+- **Supports:** only under the hub ("on build plate only" is enough: the space under it is
+  open to the bed). The spokes start on the bed and rise at 45°, so most printers need none
+  under them. The bore is open, so supports are easy
   to reach and remove.
 - **Strength:** 6+ perimeters or 100% infill. Use a fine layer height (0.12–0.16 mm) for
   smoother teeth.
